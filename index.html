@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Livro de Receitas Pucca &amp; Garu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="splash" aria-hidden="true">
+  <div class="splash-hearts" id="splash-hearts"></div>
+  <div class="splash-char char" id="splash-char"></div>
+  <h1>Livro de Receitas<br>do Casal</h1>
+  <p>PUCCA ♥ GARU</p>
+</div>
+
+<main class="wrap">
+  <div class="topbar">
+    <div class="brand"><span class="brand-badge">♥</span><span>Livro de Receitas<small>do Casal</small></span></div>
+    <span class="public-pill">Edição para compartilhar</span>
+  </div>
+
+  <section class="hero">
+    <h1>O que vamos <em>cozinhar hoje?</em></h1>
+    <p>Os pedidos mais especiais do casal, com lista de compras para o mercado e passo a passo grandão para a cozinha.</p>
+    <div class="stats">
+      <span class="stat"><b id="stat-recipes">2</b> receitas no livro</span>
+      <span class="stat"><b id="stat-made">0</b> vezes cozinhando juntos</span>
+      <button class="pedidos-btn" id="pedidos-btn" aria-label="Abrir a fila de pedidos">💌 Pedidos <span id="pedidos-count">(0)</span><span class="pulse-dot" id="pedidos-dot" hidden></span></button>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-gold" id="sugerir-btn">💌 Sugerir Receita</button>
+      <button class="btn btn-ghost" id="nova-btn">+ Nova Receita</button>
+    </div>
+  </section>
+
+  <section class="tip-card" aria-label="Dica da Pucca e do Garu">
+    <button class="tip-chars" id="tip-chars" data-duo-btn="catalog" aria-label="Interagir com a Pucca e o Garu"></button>
+    <div>
+      <div class="bubble">
+        <div class="kicker">Dica da Pucca &amp; Garu</div>
+        <span class="duo-speech-line" id="duo-speech-catalog">Bem-vindos ao cardápio do restaurante Goh-Rong!</span>
+        <hr class="tip-divider">
+        <div id="tip-text"></div>
+      </div>
+      <div class="tip-hint">Toque neles para outra dica ♥</div>
+    </div>
+  </section>
+
+  <div class="searchbox">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+    <input id="search" type="search" placeholder="Buscar por prato ou ingrediente..." aria-label="Buscar receitas">
+  </div>
+  <nav class="filters" id="filters" aria-label="Filtrar por categoria"></nav>
+
+  <div class="section-head"><h2>Receitas do casal</h2><span id="result-count"></span></div>
+  <section class="grid" id="grid"></section>
+
+  <footer>Feito com <span class="heart">♥</span> para cozinhar juntinhos<br>Pucca ♥ Garu · Restaurante Goh-Rong</footer>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+  <article class="sheet" id="sheet">
+    <header class="detail-hero">
+      <img id="detail-img" alt="">
+      <button class="close-btn" id="close-detail" aria-label="Fechar receita">×</button>
+      <div class="detail-hero-content">
+        <span class="cat-badge" id="detail-cat" style="position:static;display:inline-block;margin-bottom:12px"></span>
+        <h2 id="detail-title"></h2>
+        <p id="detail-story"></p>
+        <div class="meta" id="detail-meta"></div>
+      </div>
+    </header>
+    <div class="detail-body">
+      <div class="detail-actions">
+        <button class="btn btn-red" id="made-btn">♥ +1 Feito hoje</button>
+        <button class="btn btn-ghost" id="wake-btn" aria-pressed="false">☀ Manter tela acesa</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tab-shop" role="tab" aria-selected="true">🛒 Lista de Compras</button>
+        <button class="tab" id="tab-prep" role="tab" aria-selected="false">👨‍🍳 Modo de Preparo</button>
+      </div>
+
+      <section class="panel active" id="panel-shop">
+        <div data-duo="shop"></div>
+        <div class="panel-tools">
+          <button class="btn btn-gold" id="copy-btn">Copiar lista</button>
+          <button class="btn btn-ghost" id="clear-btn">Limpar marcações</button>
+        </div>
+        <div class="progress-line" aria-hidden="true"><i id="shop-progress"></i></div>
+        <ul class="shop-list" id="shop-list"></ul>
+      </section>
+
+      <section class="panel" id="panel-prep">
+        <div data-duo="prep"></div>
+        <div class="panel-tools">
+          <button class="btn btn-red" id="focus-btn">▶ Modo Foco</button>
+          <button class="btn btn-ghost" id="wake-btn-2" aria-pressed="false">☀ Manter tela acesa</button>
+        </div>
+        <ol class="steps" id="steps-list"></ol>
+      </section>
+    </div>
+  </article>
+</div>
+
+<div id="focus" role="dialog" aria-modal="true" aria-label="Modo Foco de preparo">
+  <div class="focus-top">
+    <span><b id="focus-recipe"></b><br><small id="focus-count" style="color:var(--muted);font-weight:900"></small></span>
+    <button class="close-btn" id="focus-close" aria-label="Sair do Modo Foco" style="position:static">×</button>
+  </div>
+  <div data-duo="focus" data-duo-class="compact"></div>
+  <div class="focus-step">
+    <div class="focus-num" id="focus-num">1</div>
+    <p id="focus-text"></p>
+  </div>
+  <div class="focus-nav">
+    <button class="btn btn-ghost" id="focus-prev">← Anterior</button>
+    <div class="focus-dots" id="focus-dots"></div>
+    <button class="btn btn-red" id="focus-next">Próximo →</button>
+  </div>
+</div>
+
+
+<div class="overlay" id="pedidos-overlay" role="dialog" aria-modal="true" aria-labelledby="pedidos-title">
+  <article class="sheet modal-sheet">
+    <div class="modal-top">
+      <div><h2 id="pedidos-title">💌 Fila de Pedidos</h2>
+      <p class="modal-sub">As sugestões do namorado, anotadas pela Pucca com muitos corações — e o Garu já está com fome.</p></div>
+      <button class="close-btn" id="pedidos-close" aria-label="Fechar pedidos">×</button>
+    </div>
+    <div data-duo="pedidos"></div>
+    <div class="form-actions" style="margin:0 0 16px">
+      <button class="btn btn-gold" id="sugerir-btn-2">💌 Sugerir Receita</button>
+    </div>
+    <div id="pedidos-list"></div>
+    <div class="import-box">
+      <h3>Recebeu um pedido no WhatsApp?</h3>
+      <p>Cole aqui a mensagem (ou só o código do pedido) para ele entrar na fila deste celular.</p>
+      <textarea id="import-text" placeholder="Cole a mensagem do pedido aqui..." aria-label="Mensagem ou código do pedido recebido"></textarea>
+      <div class="form-actions"><button class="btn btn-red" id="import-btn">Importar pedido ♥</button></div>
+    </div>
+    <p class="session-note">Os pedidos ficam salvos neste aparelho (localStorage) — o link/código do WhatsApp é o jeito de passar o pedido de um celular para o outro.</p>
+  </article>
+</div>
+
+<div class="overlay" id="sugerir-overlay" role="dialog" aria-modal="true" aria-labelledby="sugerir-title">
+  <article class="sheet modal-sheet">
+    <div class="modal-top">
+      <div><h2 id="sugerir-title">Sugerir uma Receita</h2>
+      <p class="modal-sub">O Garu já está com fome só de pensar... conta o que você quer comer!</p></div>
+      <button class="close-btn" id="sugerir-close" aria-label="Fechar sugestão">×</button>
+    </div>
+    <div data-duo="sugerir"></div>
+    <form id="sugerir-form">
+      <label class="field"><span>Nome do prato desejado *</span>
+        <input id="sug-name" aria-label="Nome do prato desejado" type="text" maxlength="80" placeholder="Ex.: Lasanha de frango bem cremosa" autocomplete="off"></label>
+      <div class="field"><span>Nível de vontade / Urgência</span>
+        <div class="pill-row" id="urgency-pills" style="margin:0">
+          <button type="button" class="pill" data-urgency="quando-der" aria-pressed="false">Quando der 😋</button>
+          <button type="button" class="pill" data-urgency="essa-semana" aria-pressed="true">Essa semana 🤤</button>
+          <button type="button" class="pill" data-urgency="urgente" aria-pressed="false">Urgente, tô morrendo de fome! 🔥</button>
+        </div></div>
+      <label class="field"><span>Observação ou toque especial (opcional)</span>
+        <input id="sug-obs" aria-label="Observação ou toque especial" type="text" maxlength="160" placeholder="Ex.: Com bastante queijo" autocomplete="off"></label>
+      <p class="session-note">📅 Data do pedido: <b id="sug-date"></b> (automática)</p>
+      <div class="form-actions"><button class="btn btn-red" type="submit">Salvar sugestão ♥</button></div>
+    </form>
+    <div class="success-box" id="sugerir-success" hidden>
+      <div class="big-heart">♥</div>
+      <h3 style="font-size:1.5rem;margin:6px 0">Pedido anotado pela Pucca!</h3>
+      <p class="modal-sub" id="sug-success-text"></p>
+      <div class="form-actions">
+        <a class="btn btn-red" id="sug-whats" href="#" target="_blank" rel="noopener">Mandar link do pedido no WhatsApp</a>
+        <button class="btn btn-ghost" id="sug-copy">Copiar código do pedido</button>
+        <button class="btn btn-ghost" id="sug-ver">Ver pedidos</button>
+        <button class="btn btn-ghost" id="sug-outro">Sugerir outro</button>
+      </div>
+      <p class="session-note">A mensagem leva um código do pedido: é só colar na área de Pedidos do outro celular para ele entrar na fila.</p>
+    </div>
+  </article>
+</div>
+
+<div class="overlay" id="nova-overlay" role="dialog" aria-modal="true" aria-labelledby="nova-title">
+  <article class="sheet modal-sheet">
+    <div class="modal-top">
+      <div><h2 id="nova-title">+ Nova Receita</h2>
+      <p class="modal-sub">A Pucca já está de olho na nova criação do livro — e o Garu, de olho na panela.</p></div>
+      <button class="close-btn" id="nova-close" aria-label="Fechar nova receita">×</button>
+    </div>
+    <div data-duo="nova"></div>
+    <form id="nova-form">
+      <label class="field"><span>Nome do prato *</span>
+        <input id="nova-name" aria-label="Nome do prato" type="text" maxlength="90" placeholder="Ex.: Lasanha de frango bem cremosa" autocomplete="off"></label>
+      <div class="form-row">
+        <label class="field"><span>Categoria</span>
+          <select id="nova-cat" aria-label="Categoria">
+            <option>Almoço/Jantar</option><option>Massas</option><option>Lanches</option><option>Sobremesas</option>
+          </select></label>
+        <label class="field"><span>Tempo de preparo (minutos)</span>
+          <input id="nova-min" aria-label="Tempo de preparo em minutos" type="number" min="1" max="999" value="30" inputmode="numeric"></label>
+      </div>
+      <div class="field"><span>Nível de louça</span>
+        <div class="pill-row" id="dish-pills" style="margin:0">
+          <button type="button" class="pill" data-dish="1" aria-pressed="false">● Pouca</button>
+          <button type="button" class="pill" data-dish="2" aria-pressed="true">●● Média</button>
+          <button type="button" class="pill" data-dish="3" aria-pressed="false">●●● Muita</button>
+        </div></div>
+      <label class="field"><span>História / Dedicação</span>
+        <textarea id="nova-story" aria-label="História ou dedicação" maxlength="400" placeholder="Para quem é esse prato? Qual é a história dele?"></textarea></label>
+      <label class="field"><span>Ingredientes *</span>
+        <textarea id="nova-ings" aria-label="Ingredientes, um por linha" placeholder="Um por linha, ex.:&#10;500 g — frango desfiado&#10;1 pacote — massa de lasanha&#10;Muito queijo mussarela"></textarea>
+        <small>Um ingrediente por linha. Se quiser, separe a quantidade com “ — ”.</small></label>
+      <label class="field"><span>Modo de preparo *</span>
+        <textarea id="nova-steps" aria-label="Modo de preparo, um passo por linha" placeholder="Um passo por linha, ex.:&#10;Refogue o frango com alho e cebola.&#10;Monte as camadas da lasanha.&#10;Leve ao forno até gratinar."></textarea>
+        <small>Um passo por linha — eles viram a lista numerada e o Modo Foco.</small></label>
+      <div class="form-actions"><button class="btn btn-red" type="submit">Salvar no livro ♥</button></div>
+      <p class="session-note">A receita nova fica salva neste aparelho (localStorage).</p>
+    </form>
+  </article>
+</div>
+
+<div id="stage" aria-hidden="true"></div>
+<div id="mascot-widget">
+  <div id="mascot-bubble" role="status"></div>
+  <button id="mascot-btn" aria-label="Brincar com a Pucca e o Garu"></button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
